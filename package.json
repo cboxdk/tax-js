@@ -1,0 +1,57 @@
+{
+  "name": "@cboxdk/tax-js",
+  "version": "0.1.0",
+  "description": "Cbox Tax client for JavaScript/TypeScript — calculate VAT, GST and US sales tax with a source on every rate, finalize and reverse transactions, and verify webhooks. Zero runtime dependencies; runs on Node 20+, edge runtimes and the browser.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Sylvester Damgaard <sn@cbox.dk>",
+  "homepage": "https://github.com/cboxdk/tax-js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cboxdk/tax-js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cboxdk/tax-js/issues"
+  },
+  "keywords": [
+    "vat",
+    "gst",
+    "sales-tax",
+    "tax",
+    "oss",
+    "invoicing",
+    "cbox-tax"
+  ],
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "check-spec": "node scripts/generate.mjs --check",
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run check-spec && npm run typecheck && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.2",
+    "vitest": "^4.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

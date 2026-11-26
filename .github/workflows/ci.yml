@@ -1,0 +1,37 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      CBOXTAX_SPEC: spec/cboxtax.json
+    strategy:
+      matrix:
+        node: ['20', '22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: node scripts/fetch-spec.mjs
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  spec:
+    # The generated types must match the API's published OpenAPI document.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node scripts/fetch-spec.mjs
+      - run: node scripts/generate.mjs --check --spec=spec/cboxtax.json
