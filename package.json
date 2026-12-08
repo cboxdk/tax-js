@@ -1,6 +1,6 @@
 {
   "name": "@cboxdk/tax-js",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Cbox Tax client for JavaScript/TypeScript — calculate VAT, GST and US sales tax with a source on every rate, finalize and reverse transactions, and verify webhooks. Zero runtime dependencies; runs on Node 20+, edge runtimes and the browser.",
   "type": "module",
   "license": "MIT",

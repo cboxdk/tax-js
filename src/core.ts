@@ -9,7 +9,7 @@ import { operations, type OperationId, type OperationTypes } from './generated/o
 import { API_VERSION } from './generated/schemas.js';
 
 export const DEFAULT_BASE_URL = 'https://api.cboxtax.com';
-export const SDK_VERSION = '0.1.0';
+export const SDK_VERSION = '0.2.0';
 
 export interface CboxTaxOptions {
   /** A secret key (`sk_test_…`, `sk_live_…`), a publishable key (`pk_…`), or a Cbox ID access token. */

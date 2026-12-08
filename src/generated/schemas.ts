@@ -114,6 +114,21 @@ export type TaxBehavior = "exclusive" | "inclusive" | "automatic";
  */
 export type EuThreshold = "unknown" | "below" | "exceeded";
 
+export interface EuThresholdDeclaration {
+  /** Effective date, inclusive. Null marks a legacy declaration with no known start date. */
+  since: string | null;
+  status: EuThreshold;
+}
+
+/**
+ * Effective date for the accompanying eu_threshold, inclusive, no later than today.
+ * Defaults to today (UTC). Earlier declarations remain effective until this date;
+ * a declaration on the same date is replaced. Later declarations are preserved.
+ * Calculations and imported-sale checks use the sale's tax date. Existing API
+ * sales with a kept standing retain their original declaration when recalculated.
+ */
+export type EuThresholdSince = string;
+
 export interface Seller {
   id: string;
   object: "seller";
@@ -124,6 +139,8 @@ export interface Seller {
   default_currency: Currency;
   tax_behavior: TaxBehavior;
   eu_threshold: EuThreshold;
+  /** Dated declarations, oldest first. Empty means the existing eu_threshold is undated; otherwise eu_threshold is the current status. */
+  eu_threshold_history?: EuThresholdDeclaration[];
   ship_from: ShipFrom[];
   presence: Presence[];
   metadata: Metadata;
@@ -138,6 +155,7 @@ export interface SellerCreate {
   default_currency: Currency;
   tax_behavior?: TaxBehavior;
   eu_threshold?: EuThreshold;
+  eu_threshold_since?: EuThresholdSince;
   ship_from?: ShipFrom[];
   presence?: Presence[];
   metadata?: Metadata;
@@ -150,6 +168,7 @@ export interface SellerUpdate {
   default_currency?: Currency;
   tax_behavior?: TaxBehavior;
   eu_threshold?: EuThreshold;
+  eu_threshold_since?: EuThresholdSince;
   ship_from?: ShipFrom[];
   presence?: Presence[];
   metadata?: Metadata;
@@ -413,6 +432,14 @@ export interface CalculationLine {
    */
   open_facts: string[];
   /**
+   * What the place charges on this line beside the price, each its own invoice line:
+   * a deposit on the container, a carrier-bag or single-use plastic levy. Decided by the
+   * line's `facts` (`packaging.material`, `packaging.volumeCl`, `packaging.isCarrierBag`,
+   * and so on); a fact the deposit turns on and the line does not state is in
+   * `open_facts`. Absent on calculations made before 2026-12-07.
+   */
+  charges?: Charge[];
+  /**
    * A delivery charge carrying goods taxed differently is split between them in
    * proportion to their value and taxed as each. Here is each share, in the order
    * of the lines it follows. Empty for every other line. The shares add up to the
@@ -491,6 +518,14 @@ export interface Calculation {
   customer_tax_id: TaxIdCheck | null;
   /** Things about the request that changed the answer, with the field that would change it back. */
   warnings: Warning[];
+  /** Charges on the document as a whole, beside its lines (a per-delivery fee). Absent on calculations made before 2026-12-07. */
+  charges?: Charge[];
+  /**
+   * What the buyer pays: the gross plus every charge beside the price on the lines
+   * and on the document (a deposit, a bag levy). Absent on calculations made before
+   * 2026-12-07.
+   */
+  payable?: Amount;
   totals: Totals;
   /**
    * The tax in the place of supply's currency, at the ECB rate for the tax date,
@@ -574,6 +609,23 @@ export interface Totals {
   net: Amount;
   tax: Amount;
   gross: Amount;
+}
+
+/**
+ * An amount a place charges beside the price, its own line on the invoice: a deposit
+ * (Danish pant, German Pfand), a carrier-bag levy, a single-use plastic levy. Not part
+ * of the line's net, tax or gross. A return pays it back as a negative amount.
+ */
+export interface Charge {
+  /** Stable key: the country code and the charge, such as `dk_deposit`, `ie_carrier_bag_levy`, `pl_single_use_plastic_levy`. */
+  code: string;
+  /** What the invoice calls it. */
+  name: string;
+  amount: Amount;
+  /** The VAT inside `amount`, where the place counts the charge in the taxable amount. Null where it carries none or the register does not say. */
+  included_tax: Amount | null;
+  /** False when the seller must bear it and may not bill it on. */
+  passed_to_buyer: boolean;
 }
 
 export interface Transaction {
